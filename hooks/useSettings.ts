@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { useStaffStore } from "../contexts/api/staffStore";
-import { updateStaffDetails } from "../contexts/api/staff";
-import type { StaffResponse } from "../contexts/api/staff";
+
+type StaffResponse = {
+  nick_name?: string;
+  email?: string;
+  contact_no?: string;
+  address1?: string;
+  address2?: string;
+  address3?: string;
+  join_date?: string;
+};
 
 function formatJoinDate(dt?: string) {
   if (!dt) return "";
@@ -15,20 +22,25 @@ function formatJoinDate(dt?: string) {
 }
 
 export default function useSettings() {
-  const {
-    staff,
-    loading: staffLoading,
-    fetchStaff,
-    setStaff,
-  } = useStaffStore();
-
+  const [staff, setStaff] = useState<StaffResponse | null>(null);
   const [form, setForm] = useState<Partial<StaffResponse> | null>(null);
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!staff) fetchStaff();
-  }, [staff, fetchStaff]);
+    setLoading(true);
+    setStaff({
+      nick_name: "John",
+      email: "john.doe@email.com",
+      contact_no: "0123456789",
+      address1: "Address Line 1",
+      address2: "Address Line 2",
+      address3: "Address Line 3",
+      join_date: "2023-01-15",
+    });
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
     if (staff) {
@@ -53,12 +65,7 @@ export default function useSettings() {
     try {
       setSaving(true);
       setError(null);
-
-      await updateStaffDetails(form);
-
-      setStaff({ ...staff, ...form }); // instant UI update
-
-      fetchStaff(); // fire-and-forget, no await
+      setStaff({ ...staff, ...form });
     } catch (e: any) {
       setError(e.message ?? "Failed to update profile");
     } finally {
@@ -84,11 +91,9 @@ export default function useSettings() {
   return {
     staff: staffWithFormattedDate,
     form,
-
-    loading: staffLoading,
+    loading,
     saving,
     error,
-
     hasChanges,
     updateField,
     saveProfile,

@@ -1,45 +1,154 @@
-import React from "react";
-import { View, ScrollView } from "react-native";
-import { useTheme } from "react-native-paper";
+import React, { useState } from "react";
+import { View, Pressable } from "react-native";
+import { Text, Divider, Switch, useTheme } from "react-native-paper";
 import { useDesign } from "../../../contexts/designContext";
-import LeaveBody from "../../../components/b/applicationBody";
-import StaticSectionHeader from "../../../components/b/header";
-import ScrollTop from "../../../components/shared/scrollTop";
-import { CalendarCheck } from "lucide-react-native";
-import { useGesture } from "../../../hooks/useGesture";
+import Header from "../../../components/c/header";
+import { ChevronRight, CreditCard } from "lucide-react-native";
+import { useOverlay } from "../../../contexts/overlayContext";
+import StaffModal from "../../../components/c/staffModal";
 
-export default function Leave() {
+export default function Settings() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
-  const { scrollRef, onScroll, scrollToTop, showScrollTop } = useGesture();
+  const { modal, dismissModal } = useOverlay();
+  const [notifications, setNotifications] = useState(true);
 
   return (
-    <>
-      <ScrollView
-        ref={scrollRef}
-        onScroll={(e) => onScroll(e.nativeEvent)}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        style={{ flex: 1, backgroundColor: colors.background }}
-        contentContainerStyle={{
-          paddingHorizontal: tokens.spacing.lg,
-          paddingBottom: tokens.spacing["3xl"] * 2,
-          gap: tokens.spacing.md,
-        }}
-      >
-        <View style={{ marginTop: tokens.spacing.md }}>
-          <StaticSectionHeader
-            title="You’re viewing"
-            label="Leave Applications"
-            hint="View and manage your leave requests"
-            icon={CalendarCheck}
-          />
+    <View
+      style={{
+        padding: tokens.spacing.lg,
+        gap: tokens.spacing.lg,
+      }}
+    >
+      <Header />
+
+      <View>
+        <Text
+          variant="labelLarge"
+          style={{
+            marginBottom: tokens.spacing.sm,
+            color: colors.onSurfaceVariant,
+          }}
+        >
+          Profile
+        </Text>
+
+        <Pressable
+          style={({ pressed }) => ({
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingHorizontal: tokens.spacing.lg,
+            paddingVertical: tokens.spacing.md,
+            borderRadius: tokens.radii.xl,
+            backgroundColor: colors.surface,
+            opacity: pressed ? 0.85 : 1,
+          })}
+          onPress={() =>
+            modal({
+              dismissible: true,
+              content: <StaffModal />,
+            })
+          }
+        >
+          <View style={{ flexDirection: "row", gap: tokens.spacing.md }}>
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: tokens.radii.lg,
+                backgroundColor: colors.primaryContainer,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CreditCard size={20} color={colors.onPrimaryContainer} />
+            </View>
+
+            <View style={{ gap: 2 }}>
+              <Text variant="labelLarge" style={{ fontWeight: "600" }}>
+                Staff Card
+              </Text>
+              <Text
+                variant="bodySmall"
+                style={{ color: colors.onSurfaceVariant }}
+              >
+                View your staff information
+              </Text>
+            </View>
+          </View>
+
+          <ChevronRight size={20} color={colors.onSurfaceVariant} />
+        </Pressable>
+      </View>
+
+      <View>
+        <Text
+          variant="labelLarge"
+          style={{
+            marginBottom: tokens.spacing.sm,
+            color: colors.onSurfaceVariant,
+          }}
+        >
+          App
+        </Text>
+
+        <View
+          style={{
+            borderRadius: tokens.radii.xl,
+            backgroundColor: colors.surface,
+            overflow: "hidden",
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              paddingHorizontal: tokens.spacing.lg,
+              paddingVertical: tokens.spacing.md,
+              justifyContent: "space-between",
+            }}
+          >
+            <View style={{ gap: 2 }}>
+              <Text variant="labelLarge" style={{ fontWeight: "600" }}>
+                Notifications
+              </Text>
+              <Text
+                variant="bodySmall"
+                style={{ color: colors.onSurfaceVariant }}
+              >
+                Receive app notifications
+              </Text>
+            </View>
+
+            <Switch
+              value={notifications}
+              onValueChange={setNotifications}
+              color={colors.primary}
+            />
+          </View>
+
+          <Divider />
+
+          <Pressable
+            style={({ pressed }) => ({
+              paddingHorizontal: tokens.spacing.lg,
+              paddingVertical: tokens.spacing.md,
+              opacity: pressed ? 0.85 : 1,
+            })}
+          >
+            <Text variant="labelLarge" style={{ fontWeight: "600" }}>
+              About
+            </Text>
+            <Text
+              variant="bodySmall"
+              style={{ color: colors.onSurfaceVariant }}
+            >
+              Faith 1.0.0
+            </Text>
+          </Pressable>
         </View>
-
-        <LeaveBody />
-      </ScrollView>
-
-      <ScrollTop visible={showScrollTop} onPress={scrollToTop} />
-    </>
+      </View>
+    </View>
   );
 }

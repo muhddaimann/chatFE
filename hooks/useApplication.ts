@@ -1,10 +1,9 @@
 import { useMemo, useEffect, useState } from "react";
 import { useTheme } from "react-native-paper";
-import { useLeaveStore } from "../contexts/api/leaveStore";
-import { getAllLeaveBalances } from "../contexts/api/balance";
-import type { Leave } from "../contexts/api/leave";
 
-/* ================= TYPES ================= */
+/* =======================
+   TYPES
+======================= */
 
 export type LeaveStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
 export type LeaveStatusTone = "secondary" | "tertiary" | "error" | "neutral";
@@ -25,6 +24,21 @@ export type LeaveOption<T extends string = string> = {
   description?: string;
 };
 
+type Leave = {
+  leave_id: number;
+  leave_type: string;
+  leave_name: string;
+  leave_period: string;
+  manager_status?: string;
+  cancellation_dt?: string;
+  cancellation_action?: string;
+  start: string;
+  end: string;
+  end_date?: string;
+  date?: string;
+  duration?: number;
+};
+
 export type LeaveItem = {
   id: string;
   type: string;
@@ -32,18 +46,15 @@ export type LeaveItem = {
   status: LeaveStatus;
   statusMeta: LeaveStatusMeta;
   statusColors: LeaveStatusColors;
-
   periodLabel: string;
   dateLabel: string;
   dateRangeLabel: string;
   durationLabel: string;
   returnLabel?: string;
-
   days: number;
   isSingleDay: boolean;
   isCancelled: boolean;
   isPending: boolean;
-
   raw: Leave;
 };
 
@@ -59,7 +70,9 @@ export type LeaveOptions = {
   leaveReasons: LeaveOption[];
 };
 
-/* ================= STATUS MAP ================= */
+/* =======================
+   CONSTANTS
+======================= */
 
 const LEAVE_STATUS_META: Record<LeaveStatus, LeaveStatusMeta> = {
   PENDING: { label: "Pending", tone: "secondary" },
@@ -68,7 +81,9 @@ const LEAVE_STATUS_META: Record<LeaveStatus, LeaveStatusMeta> = {
   CANCELLED: { label: "Cancelled", tone: "neutral" },
 };
 
-/* ================= DATE HELPERS ================= */
+/* =======================
+   HELPERS
+======================= */
 
 function formatDate(date: string) {
   const d = new Date(date);
@@ -97,41 +112,53 @@ function buildReturnLabel(endDate?: string) {
   return `Return: ${formatDate(d.toISOString())}`;
 }
 
-/* ================= STATUS RESOLVER ================= */
-
 function resolveStatus(l: Leave): LeaveStatus {
   if (
     l.cancellation_dt ||
     l.cancellation_action === "CANCELLED" ||
     l.manager_status === "Cancelled"
-  )
+  ) {
     return "CANCELLED";
+  }
 
   if (l.manager_status === "Approved") return "APPROVED";
   if (l.manager_status === "Rejected") return "REJECTED";
-
   return "PENDING";
 }
 
-/* ================= HOOK ================= */
+/* =======================
+   HOOK
+======================= */
 
 export default function useLeave() {
   const { colors } = useTheme();
-  const { leaves, fetchLeaves } = useLeaveStore();
-  const [annualLeaveLeft, setAnnualLeaveLeft] = useState(0);
+
+  const [leaves, setLeaves] = useState<Leave[]>([]);
+  const [annualLeaveLeft] = useState(12);
 
   useEffect(() => {
-    fetchLeaves();
-  }, [fetchLeaves]);
-
-  useEffect(() => {
-    const fetchBalance = async () => {
-      const res = await getAllLeaveBalances();
-      if ("AL" in res && res.AL) {
-        setAnnualLeaveLeft(res.AL.Balance);
-      }
-    };
-    fetchBalance();
+    setLeaves([
+      {
+        leave_id: 1,
+        leave_type: "AL",
+        leave_name: "Annual Leave",
+        leave_period: "FULL",
+        manager_status: "Approved",
+        start: "2025-01-10",
+        end: "2025-01-12",
+        end_date: "2025-01-12",
+      },
+      {
+        leave_id: 2,
+        leave_type: "SL",
+        leave_name: "Sick Leave",
+        leave_period: "FULL",
+        manager_status: "Pending",
+        start: "2025-02-03",
+        end: "2025-02-03",
+        end_date: "2025-02-03",
+      },
+    ]);
   }, []);
 
   const toneColors: Record<LeaveStatusTone, LeaveStatusColors> = {
@@ -157,9 +184,10 @@ export default function useLeave() {
     () => ({
       leaveTypes: [
         { value: "AL", label: "Annual Leave" },
-        { value: "MC", label: "Medical Leave" },
-        { value: "EL", label: "Emergency Leave" },
+        { value: "SL", label: "Sick Leave" },
+        { value: "RP", label: "Replacement Leave" },
         { value: "UL", label: "Unpaid Leave" },
+        { value: "MR", label: "Marriage Leave" },
       ],
       leavePeriods: [
         { value: "FULL", label: "Full Day" },
@@ -168,7 +196,6 @@ export default function useLeave() {
       ],
       leaveReasons: [
         { value: "PERSONAL", label: "Personal matters" },
-        { value: "HOMETOWN", label: "Back to hometown" },
         { value: "FAMILY", label: "Family matters" },
         { value: "MEDICAL", label: "Medical appointment" },
         { value: "EMERGENCY", label: "Emergency" },
@@ -179,10 +206,9 @@ export default function useLeave() {
   );
 
   const leave = useMemo<LeaveSummary>(() => {
-    const history: LeaveItem[] = leaves.map((l: Leave) => {
+    const history: LeaveItem[] = leaves.map((l) => {
       const status = resolveStatus(l);
-      const days =
-        l.start && l.end ? diffDays(l.start, l.end) : Number(l.duration) || 1;
+      const days = diffDays(l.start, l.end);
       const statusMeta = LEAVE_STATUS_META[status];
 
       return {
@@ -192,7 +218,6 @@ export default function useLeave() {
         status,
         statusMeta,
         statusColors: toneColors[statusMeta.tone],
-
         periodLabel: l.leave_period,
         dateLabel: formatDate(l.date || l.start),
         dateRangeLabel: buildDateRangeLabel(l.start, l.end),
@@ -201,12 +226,10 @@ export default function useLeave() {
           status !== "CANCELLED" && days >= 1
             ? buildReturnLabel(l.end_date)
             : undefined,
-
         days,
         isSingleDay: days === 1,
         isCancelled: status === "CANCELLED",
         isPending: status === "PENDING",
-
         raw: l,
       };
     });

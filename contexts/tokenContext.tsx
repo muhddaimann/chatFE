@@ -1,5 +1,3 @@
-// tokenContext.tsx — fixed, clean, single-source-of-truth
-
 import React, {
   createContext,
   useContext,
@@ -24,9 +22,6 @@ export type TokenCtx = {
 
 const Ctx = createContext<TokenCtx | null>(null);
 
-/* =========
-   Plain helpers (NON-React)
-   ========= */
 export async function getToken(): Promise<string | null> {
   return SecureStore.getItemAsync(TOKEN_KEY);
 }
@@ -42,9 +37,6 @@ export async function setStoredToken(token: string): Promise<void> {
   await SecureStore.setItemAsync(TOKEN_TS_KEY, String(now));
 }
 
-/* =========
-   Provider
-   ========= */
 export function TokenProvider({ children }: { children: React.ReactNode }) {
   const [token, setTokenState] = useState<string | null>(null);
   const [issuedAt, setIssuedAt] = useState<number | null>(null);
@@ -103,9 +95,6 @@ export function TokenProvider({ children }: { children: React.ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-/* =========
-   Hook
-   ========= */
 export function useToken(): TokenCtx {
   const ctx = useContext(Ctx);
   if (!ctx) {

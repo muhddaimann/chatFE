@@ -9,7 +9,6 @@ import React, {
 import { router } from "expo-router";
 import { OverlayContext } from "./overlayContext";
 import { useToken } from "./tokenContext";
-import { login } from "./api/auth";
 
 type User = { username: string } | null;
 
@@ -71,7 +70,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
 
       router.replace("/");
-      ``;
     },
     [clearToken, toast]
   );
@@ -80,7 +78,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!tokenReady) return;
 
     if (token && !isExpired) {
-      setUser({ username: "user" });
+      setUser({ username: "123" });
       router.replace("/welcome");
     } else if (token && isExpired) {
       forceRelogin("Session expired. Please sign in again.");
@@ -95,10 +93,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setError(null);
 
       try {
-        const res = await login({ username, password });
-
-        if (res.status === "success" && res.token) {
-          await setToken(res.token);
+        if (username === "123" && password === "123") {
+          await setToken("local-token");
           setUser({ username });
 
           toast({
@@ -110,19 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return true;
         }
 
-        const msg =
-          res.message ||
-          (res.status === "invalid_password"
-            ? "Invalid password"
-            : res.status === "user_not_found"
-            ? "User not found"
-            : "Sign in failed");
-
-        setError(msg);
-        toast({ message: msg, variant: "error" });
-        return false;
-      } catch (e: any) {
-        const msg = e?.message || "Unexpected error";
+        const msg = "Invalid username or password";
         setError(msg);
         toast({ message: msg, variant: "error" });
         return false;

@@ -96,6 +96,7 @@ export default function Home() {
             labelColor: colors.onPrimaryContainer,
           }}
         />
+        
       </ScrollView>
 
       <ScrollTop visible={showScrollTop} onPress={scrollToTop} />

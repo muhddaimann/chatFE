@@ -1,11 +1,4 @@
-// hooks/useRooms.ts
 import { useEffect, useMemo, useState } from "react";
-import {
-  getAllRooms,
-  getRoomAvailabilityByDay,
-  type Room,
-  type Availability,
-} from "../contexts/api/room";
 
 export type TimeSlot = {
   time: string;
@@ -29,82 +22,65 @@ export type TowerGroup = {
   levels: LevelGroup[];
 };
 
+type Room = {
+  room_id: number;
+  Room_Name: string;
+  Capacity: number;
+  Tower: string;
+  Level: string;
+};
+
 export default function useRooms(date: string) {
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [availability, setAvailability] = useState<
-    Record<string, Availability>
-  >({});
   const [loading, setLoading] = useState(true);
 
-  /* ---------- ROOMS ---------- */
   useEffect(() => {
-    let alive = true;
+    setRooms([
+      {
+        room_id: 1,
+        Room_Name: "Meeting Room A",
+        Capacity: 8,
+        Tower: "Tower A",
+        Level: "Level 1",
+      },
+      {
+        room_id: 2,
+        Room_Name: "Conference Room",
+        Capacity: 12,
+        Tower: "Tower A",
+        Level: "Level 2",
+      },
+      {
+        room_id: 3,
+        Room_Name: "Discussion Room",
+        Capacity: 6,
+        Tower: "Tower B",
+        Level: "Level 1",
+      },
+    ]);
+    setLoading(false);
+  }, [date]);
 
-    (async () => {
-      const res = await getAllRooms();
-      if (!alive || "error" in res) {
-        setLoading(false);
-        return;
-      }
-      setRooms(res);
-    })();
-
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  /* ---------- AVAILABILITY ---------- */
-  useEffect(() => {
-    if (!rooms.length) {
-      setLoading(false);
-      return;
-    }
-
-    let pending = rooms.length;
-
-    rooms.forEach(async (r) => {
-      const res = await getRoomAvailabilityByDay(r.room_id, date);
-
-      if (!("error" in res)) {
-        setAvailability((prev) => ({
-          ...prev,
-          [String(r.room_id)]: res.availability,
-        }));
-      }
-
-      pending -= 1;
-      if (pending === 0) {
-        setLoading(false);
-      }
-    });
-  }, [rooms, date]);
-
-  /* ---------- GROUPING ---------- */
   const towers = useMemo<TowerGroup[]>(() => {
     const map = new Map<string, Map<string, RoomUi[]>>();
 
     rooms.forEach((r) => {
-      const tower = r.Tower;
-      const level = r.Level;
       const roomKey = String(r.room_id);
 
-      if (!map.has(tower)) map.set(tower, new Map());
-      const levelMap = map.get(tower)!;
-      if (!levelMap.has(level)) levelMap.set(level, []);
+      if (!map.has(r.Tower)) map.set(r.Tower, new Map());
+      const levelMap = map.get(r.Tower)!;
+      if (!levelMap.has(r.Level)) levelMap.set(r.Level, []);
 
-      const slots = availability[roomKey]
-        ? Object.entries(availability[roomKey]).map(([time, v]) => ({
-            time,
-            status: v.status,
-          }))
-        : [];
-
-      levelMap.get(level)!.push({
+      levelMap.get(r.Level)!.push({
         id: roomKey,
         name: r.Room_Name,
         capacity: r.Capacity,
-        slots,
+        slots: [
+          { time: "09:00", status: "Available" },
+          { time: "10:00", status: "Booked" },
+          { time: "11:00", status: "Available" },
+          { time: "14:00", status: "Available" },
+        ],
       });
     });
 
@@ -115,7 +91,7 @@ export default function useRooms(date: string) {
         rooms,
       })),
     }));
-  }, [rooms, availability]);
+  }, [rooms]);
 
   return { towers, loading };
 }
