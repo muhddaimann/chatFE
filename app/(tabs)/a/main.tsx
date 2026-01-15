@@ -1,38 +1,20 @@
-import React from "react";
-import { ScrollView, View, Pressable } from "react-native";
-import { Text, useTheme } from "react-native-paper";
+import { ScrollView, View } from "react-native";
+import { useTheme, Text } from "react-native-paper";
 import { useDesign } from "../../../contexts/designContext";
-import useHome from "../../../hooks/useHome";
-import Header from "../../../components/shared/header";
+import useMain from "../../../hooks/useMain";
 import ScrollTop from "../../../components/shared/scrollTop";
 import { useGesture } from "../../../hooks/useGesture";
-import MainCard from "../../../components/a/mainCard";
+import Header from "../../../components/shared/header";
 
 export default function MainPage() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
-  const { dayStatus } = useHome();
+  const { attendance, summary, loading } = useMain();
   const { scrollRef, onScroll, scrollToTop, showScrollTop } = useGesture({
     controlNav: false,
   });
 
-  const statusLabel =
-    dayStatus === "NOT_CHECKED_IN"
-      ? "Not checked in"
-      : dayStatus === "WORKING"
-      ? "Working"
-      : dayStatus === "ON_LEAVE"
-      ? "On leave"
-      : "Completed";
-
-  const statusColor =
-    dayStatus === "NOT_CHECKED_IN"
-      ? colors.error
-      : dayStatus === "WORKING"
-      ? colors.primary
-      : dayStatus === "ON_LEAVE"
-      ? colors.secondary
-      : colors.tertiary;
+  if (loading) return null;
 
   return (
     <>
@@ -48,9 +30,44 @@ export default function MainPage() {
           gap: tokens.spacing.lg,
         }}
       >
-        <Header title="Schedule" subtitle="Review today overview" />
+        <Header title="Main" subtitle="All announcements & updates" />
 
-        <MainCard />
+        <View
+          style={{
+            padding: tokens.spacing.lg,
+            borderRadius: tokens.radii.lg,
+            backgroundColor: colors.surface,
+          }}
+        >
+          <Text variant="titleMedium">Attendance Summary</Text>
+
+          <View
+            style={{
+              marginTop: tokens.spacing.md,
+              flexDirection: "row",
+              justifyContent: "space-between",
+            }}
+          >
+            <Text>Working: {summary.working}</Text>
+            <Text>On Break: {summary.onBreak}</Text>
+            <Text>Completed: {summary.completed}</Text>
+          </View>
+        </View>
+
+        {attendance.map((a) => (
+          <View
+            key={a.agentId}
+            style={{
+              padding: tokens.spacing.lg,
+              borderRadius: tokens.radii.lg,
+              backgroundColor: colors.surface,
+            }}
+          >
+            <Text variant="titleSmall">{a.name}</Text>
+            <Text>{a.shift}</Text>
+            <Text>Status: {a.status}</Text>
+          </View>
+        ))}
       </ScrollView>
 
       <ScrollTop visible={showScrollTop} onPress={scrollToTop} />

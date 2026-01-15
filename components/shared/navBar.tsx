@@ -15,9 +15,9 @@ import { useOverlay } from "../../contexts/overlayContext";
 import { useTabs } from "../../contexts/tabContext";
 import { router } from "expo-router";
 
-const TAB_META: Record<"a" | "c", { label: string; icon: React.ReactNode }> = {
+const TAB_META: Record<"a" | "b", { label: string; icon: React.ReactNode }> = {
   a: { label: "Home", icon: <Home /> },
-  c: { label: "Settings", icon: <Settings /> },
+  b: { label: "Settings", icon: <Settings /> },
 };
 
 export default function FloatingTabBar({ state, navigation }: any) {
@@ -50,8 +50,8 @@ export default function FloatingTabBar({ state, navigation }: any) {
   }, [state.index]);
 
   const activeIndex = state.index;
-  const activeRoute = state.routes[activeIndex].name as "a" | "c";
-  const danger = activeRoute === "c";
+  const activeRoute = state.routes[activeIndex].name as "a" | "b";
+  const danger = activeRoute === "b";
 
   const openActions = () => {
     if (danger) {
@@ -74,7 +74,7 @@ export default function FloatingTabBar({ state, navigation }: any) {
             icon={<CalendarPlus size={24} color={colors.primary} />}
             onPress={() => {
               dismissModal();
-              router.push("/a/leave");
+              router.push("/a/main");
             }}
           />
           <ActionItem
@@ -82,7 +82,7 @@ export default function FloatingTabBar({ state, navigation }: any) {
             icon={<DoorOpen size={24} color={colors.primary} />}
             onPress={() => {
               dismissModal();
-              router.push("/a/book");
+              router.push("/a/newsflash");
             }}
           />
         </View>
@@ -94,7 +94,7 @@ export default function FloatingTabBar({ state, navigation }: any) {
     <Animated.View
       style={{
         position: "absolute",
-        bottom: tokens.spacing["3xl"],
+        bottom: tokens.spacing["2xl"],
         width: "100%",
         alignItems: "center",
         transform: [{ translateY }],
@@ -124,7 +124,7 @@ export default function FloatingTabBar({ state, navigation }: any) {
         >
           {state.routes.map((route: any, index: number) => {
             const focused = index === activeIndex;
-            const meta = TAB_META[route.name as "a" | "c"];
+            const meta = TAB_META[route.name as "a" | "b"];
             if (!meta) return null;
 
             return (

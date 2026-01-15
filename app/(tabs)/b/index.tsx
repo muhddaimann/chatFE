@@ -2,15 +2,15 @@ import React, { useState } from "react";
 import { View, Pressable } from "react-native";
 import { Text, Divider, Switch, useTheme } from "react-native-paper";
 import { useDesign } from "../../../contexts/designContext";
-import Header from "../../../components/c/header";
+import Header from "../../../components/b/header";
 import { ChevronRight, CreditCard } from "lucide-react-native";
 import { useOverlay } from "../../../contexts/overlayContext";
-import StaffModal from "../../../components/c/staffModal";
+import StaffModal from "../../../components/b/staffModal";
 
 export default function Settings() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
-  const { modal, dismissModal } = useOverlay();
+  const { modal } = useOverlay();
   const [notifications, setNotifications] = useState(true);
 
   return (

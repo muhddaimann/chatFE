@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 
 type StaffResponse = {
+  staff_id?: string;
+  full_name?: string;
   nick_name?: string;
+  role?: string;
+  department?: string;
   email?: string;
   contact_no?: string;
   address1?: string;
@@ -30,15 +34,21 @@ export default function useSettings() {
 
   useEffect(() => {
     setLoading(true);
+
     setStaff({
+      staff_id: "CSA-0001",
+      full_name: "Johnathan Doe",
       nick_name: "John",
+      role: "Customer Service Agent",
+      department: "Customer Support",
       email: "john.doe@email.com",
       contact_no: "0123456789",
-      address1: "Address Line 1",
-      address2: "Address Line 2",
-      address3: "Address Line 3",
+      address1: "No. 12, Jalan Teknologi",
+      address2: "Taman Inovasi",
+      address3: "63000 Cyberjaya, Selangor",
       join_date: "2023-01-15",
     });
+
     setLoading(false);
   }, []);
 

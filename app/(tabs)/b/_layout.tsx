@@ -6,6 +6,7 @@ export default function BLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="update" />
+      <Stack.Screen name="email" />
     </Stack>
-    );
+  );
 }

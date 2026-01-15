@@ -11,6 +11,11 @@ export default function StaffModal() {
 
   if (!staff) return null;
 
+  const initials =
+    staff.nick_name?.slice(0, 1).toUpperCase() ??
+    staff.full_name?.slice(0, 1).toUpperCase() ??
+    "?";
+
   const Row = ({ label, value }: { label: string; value?: string }) =>
     value ? (
       <View style={{ gap: 4 }}>
@@ -35,7 +40,7 @@ export default function StaffModal() {
       <View style={{ alignItems: "center", gap: tokens.spacing.sm }}>
         <Avatar.Text
           size={64}
-          label={staff.initials}
+          label={initials}
           style={{ backgroundColor: colors.primaryContainer }}
           labelStyle={{
             fontWeight: "800",
@@ -49,7 +54,7 @@ export default function StaffModal() {
           </Text>
 
           <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
-            {staff.designation_name}
+            {staff.role}
           </Text>
 
           <View
@@ -69,15 +74,15 @@ export default function StaffModal() {
                 letterSpacing: 0.5,
               }}
             >
-              #{staff.staff_no}
+              {staff.staff_id}
             </Text>
           </View>
         </View>
       </View>
 
       <View style={{ gap: tokens.spacing.md }}>
-        <Row label="Preferred name" value={staff.by_name} />
-        <Row label="NRIC / ID" value={staff.nric} />
+        <Row label="Preferred name" value={staff.nick_name} />
+        <Row label="Department" value={staff.department} />
         <Row label="Email" value={staff.email} />
         <Row label="Contact number" value={staff.contact_no} />
         <Row label="Join date" value={staff.join_date_formatted} />

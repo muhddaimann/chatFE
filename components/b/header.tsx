@@ -1,84 +1,114 @@
 import React from "react";
 import { View } from "react-native";
-import { Text, useTheme } from "react-native-paper";
+import { Text, Avatar, Button, useTheme } from "react-native-paper";
+import { Mail, UserCog } from "lucide-react-native";
 import { useDesign } from "../../contexts/designContext";
+import { router } from "expo-router";
+import useSettings from "../../hooks/useSettings";
 
-type Props = {
-  title?: string;
-  label: string;
-  hint?: string;
-  icon?: React.ComponentType<{ size?: number; color?: string }>;
-};
-
-export default function StaticSectionHeader({
-  title = "You’re viewing",
-  label,
-  hint,
-  icon: Icon,
-}: Props) {
+export default function Header() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
+  const { staff, loading } = useSettings();
+
+  if (loading || !staff) return null;
+
+  const initials =
+    staff.nick_name?.slice(0, 1).toUpperCase() ??
+    staff.full_name?.slice(0, 1).toUpperCase() ??
+    "?";
 
   return (
-    <View>
-      <Text
-        variant="labelLarge"
-        style={{
-          color: colors.onSurfaceVariant,
-          marginBottom: tokens.spacing.xs,
-          paddingHorizontal: tokens.spacing.xs,
+    <View
+      style={{
+        alignItems: "center",
+        gap: tokens.spacing.lg,
+      }}
+    >
+      <Avatar.Text
+        size={88}
+        label={initials}
+        style={{ backgroundColor: colors.primaryContainer }}
+        labelStyle={{
+          fontWeight: "800",
+          color: colors.onPrimaryContainer,
         }}
-      >
-        {title}
-      </Text>
+      />
+
+      <View style={{ alignItems: "center", gap: 4 }}>
+        <Text variant="titleLarge" style={{ fontWeight: "800" }}>
+          {staff.full_name}
+        </Text>
+
+        <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+          {staff.role}
+        </Text>
+
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: tokens.spacing.xs,
+            marginTop: 2,
+          }}
+        >
+          <Text
+            variant="labelLarge"
+            style={{
+              fontWeight: "700",
+              color: colors.primary,
+            }}
+          >
+            {staff.nick_name}
+          </Text>
+
+          <View
+            style={{
+              paddingHorizontal: tokens.spacing.md,
+              paddingVertical: 6,
+              borderRadius: tokens.radii.full,
+              backgroundColor: colors.primaryContainer,
+            }}
+          >
+            <Text
+              variant="labelMedium"
+              style={{
+                fontWeight: "700",
+                color: colors.onPrimaryContainer,
+                letterSpacing: 0.5,
+              }}
+            >
+              {staff.staff_id}
+            </Text>
+          </View>
+        </View>
+      </View>
 
       <View
         style={{
-          padding: tokens.spacing.md,
-          borderRadius: tokens.radii.xl,
-          backgroundColor: colors.surface,
           flexDirection: "row",
-          alignItems: "center",
           gap: tokens.spacing.sm,
-          elevation: tokens.elevation.level3,
-          shadowColor: colors.shadow,
-          shadowOpacity: 0.1,
-          shadowRadius: 4,
-          shadowOffset: { width: 0, height: 4 },
+          width: "100%",
         }}
       >
-        {Icon && (
-          <View
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: tokens.radii.full,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: colors.primary,
-            }}
-          >
-            <Icon size={20} color={colors.onPrimary} />
-          </View>
-        )}
+        <Button
+          mode="contained"
+          onPress={() => router.push("b/update")}
+          icon={() => <UserCog size={16} color={colors.onPrimary} />}
+          style={{ flex: 1 }}
+        >
+          Update profile
+        </Button>
 
-        <View style={{ flex: 1 }}>
-          <Text
-            variant="titleSmall"
-            style={{ color: colors.onSurface, fontWeight: "600" }}
-          >
-            {label}
-          </Text>
-
-          {hint && (
-            <Text
-              variant="bodySmall"
-              style={{ color: colors.onSurfaceVariant }}
-            >
-              {hint}
-            </Text>
-          )}
-        </View>
+        <Button
+          mode="outlined"
+          onPress={() => router.push("b/email")}
+          icon={() => <Mail size={16} color={colors.primary} />}
+          style={{ flex: 1 }}
+          textColor={colors.primary}
+        >
+          Email us
+        </Button>
       </View>
     </View>
   );
