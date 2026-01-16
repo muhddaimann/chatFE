@@ -24,7 +24,7 @@ function Header() {
     <View
       style={{
         paddingHorizontal: tokens.spacing.lg,
-        paddingVertical: tokens.spacing.md,
+        paddingBottom: tokens.spacing.md,
         backgroundColor: colors.background,
         borderBottomWidth: 1,
         borderBottomColor: colors.surfaceVariant ?? colors.surface,

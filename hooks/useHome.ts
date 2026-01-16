@@ -104,18 +104,30 @@ const HOME_DATA: HomeData = {
   ],
 };
 
-export default function useHome() {
-  const [data, setData] = useState<HomeData | null>(null);
-  const [loading, setLoading] = useState(true);
+type UseHomeOptions = {
+  simulate?: boolean;
+  delay?: number;
+};
+
+export default function useHome({
+  simulate = true,
+  delay = 800,
+}: UseHomeOptions = {}) {
+  const [data, setData] = useState<HomeData | null>(
+    simulate ? null : HOME_DATA
+  );
+  const [loading, setLoading] = useState(simulate);
 
   useEffect(() => {
+    if (!simulate) return;
+
     const t = setTimeout(() => {
       setData(HOME_DATA);
       setLoading(false);
-    }, 1000);
+    }, delay);
 
     return () => clearTimeout(t);
-  }, []);
+  }, [simulate, delay]);
 
   const isActive = useMemo(() => data?.status === "active", [data]);
 

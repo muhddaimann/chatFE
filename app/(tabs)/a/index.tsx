@@ -1,6 +1,14 @@
 import React from "react";
 import { View, ScrollView } from "react-native";
-import { Text, useTheme, Card, Button } from "react-native-paper";
+import {
+  Text,
+  useTheme,
+  Card,
+  Button,
+  ProgressBar,
+  Chip,
+  Divider,
+} from "react-native-paper";
 import { Zap, Bell } from "lucide-react-native";
 import { useDesign } from "../../../contexts/designContext";
 import { useGesture } from "../../../hooks/useGesture";
@@ -14,118 +22,152 @@ export default function Home() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
   const { scrollRef, onScroll, scrollToTop, showScrollTop } = useGesture();
-  const { loading, data } = useHome();
+  const { loading, data } = useHome({ simulate: false });
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Header />
+      <ScrollView
+        ref={scrollRef}
+        onScroll={(e) => onScroll(e.nativeEvent)}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: tokens.spacing.lg }}
+      >
+        <Header />
 
-      {loading || !data ? (
-        <View style={{ flex: 1, padding: tokens.spacing.lg }}>
-          <FullLoading layout={[1, 2, 2, 2, 2, 2]} />
-        </View>
-      ) : (
-        <ScrollView
-          ref={scrollRef}
-          onScroll={(e) => onScroll(e.nativeEvent)}
-          scrollEventThrottle={16}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            padding: tokens.spacing.lg,
-            gap: tokens.spacing.lg,
-          }}
-        >
-          <Card mode="elevated" style={{ borderRadius: tokens.radii.lg }}>
-            <Card.Content style={{ gap: tokens.spacing.sm }}>
-              {data.plan.balances.map((b) => (
-                <View
-                  key={b.label}
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <Text>{b.label}</Text>
-                  <Text>
-                    {b.value}
-                    {b.unit ? ` ${b.unit}` : ""}
-                  </Text>
-                </View>
-              ))}
-            </Card.Content>
-          </Card>
-
-          <View style={{ gap: tokens.spacing.sm }}>
-            <SectionHeader
-              icon={<Zap size={18} color={colors.primary} />}
-              head="Quick Actions"
-            />
-
-            <View
+        {loading || !data ? (
+          <View style={{ padding: tokens.spacing.lg }}>
+            <FullLoading layout={[1, 2, 2, 2, 2, 2]} />
+          </View>
+        ) : (
+          <View style={{ padding: tokens.spacing.lg, gap: tokens.spacing.lg }}>
+            <Card
+              mode="elevated"
               style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                gap: tokens.spacing.sm,
+                borderRadius: tokens.radii.lg,
+                backgroundColor: colors.surface,
               }}
             >
-              {data.quickActions.map((a) => (
+              <Card.Content style={{ gap: tokens.spacing.md }}>
+                <View>
+                  <Text variant="titleSmall">{data.plan.name}</Text>
+                  <Text
+                    variant="bodySmall"
+                    style={{ color: colors.onSurfaceVariant }}
+                  >
+                    Expires {data.plan.expiryDate}
+                  </Text>
+                </View>
+
+                <Divider />
+
+                {data.plan.usages.map((u) => {
+                  const progress =
+                    u.total > 0 ? Math.min(u.used / u.total, 1) : 0;
+
+                  return (
+                    <View key={u.type} style={{ gap: tokens.spacing.xs }}>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <Text style={{ textTransform: "capitalize" }}>
+                          {u.type}
+                        </Text>
+                        <Text variant="bodySmall">
+                          {u.used}/{u.total} {u.unit}
+                        </Text>
+                      </View>
+
+                      <ProgressBar progress={progress} color={colors.primary} />
+                    </View>
+                  );
+                })}
+              </Card.Content>
+            </Card>
+
+            <View style={{ gap: tokens.spacing.sm }}>
+              <SectionHeader
+                icon={<Zap size={18} color={colors.primary} />}
+                head="Quick Actions"
+              />
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  gap: tokens.spacing.sm,
+                }}
+              >
+                {data.quickActions.map((a) => (
+                  <Card
+                    key={a.id}
+                    mode="elevated"
+                    style={{
+                      flexBasis: "48%",
+                      borderRadius: tokens.radii.md,
+                      backgroundColor: colors.surface,
+                    }}
+                  >
+                    <Card.Content
+                      style={{
+                        alignItems: "flex-start",
+                        gap: tokens.spacing.xs,
+                      }}
+                    >
+                      <Chip compact>{a.label}</Chip>
+                    </Card.Content>
+                  </Card>
+                ))}
+              </View>
+            </View>
+
+            <View style={{ gap: tokens.spacing.sm }}>
+              <SectionHeader
+                icon={<Bell size={18} color={colors.primary} />}
+                head="Announcements"
+                subHeader="Latest updates and notices"
+                rightSlot={
+                  <Button
+                    mode="text"
+                    compact
+                    labelStyle={{
+                      fontWeight: "600",
+                      color: colors.primary,
+                    }}
+                  >
+                    View all
+                  </Button>
+                }
+              />
+
+              {data.announcements.map((a) => (
                 <Card
                   key={a.id}
                   mode="elevated"
                   style={{
-                    flexBasis: "48%",
                     borderRadius: tokens.radii.md,
+                    backgroundColor: colors.surface,
                   }}
                 >
-                  <Card.Content>
-                    <Text>{a.label}</Text>
+                  <Card.Content style={{ gap: tokens.spacing.xs }}>
+                    <Text variant="labelLarge">{a.title}</Text>
+                    <Text
+                      variant="bodySmall"
+                      style={{ color: colors.onSurfaceVariant }}
+                    >
+                      {a.date}
+                    </Text>
+                    <Text>{a.description}</Text>
                   </Card.Content>
                 </Card>
               ))}
             </View>
           </View>
-
-          <View style={{ gap: tokens.spacing.sm }}>
-            <SectionHeader
-              icon={<Bell size={18} color={colors.primary} />}
-              head="Announcements"
-              subHeader="Latest updates and notices"
-              rightSlot={
-                <Button
-                  mode="text"
-                  compact
-                  labelStyle={{
-                    fontWeight: "600",
-                    color: colors.primary,
-                  }}
-                >
-                  View all
-                </Button>
-              }
-            />
-
-            {data.announcements.map((a) => (
-              <Card
-                key={a.id}
-                mode="elevated"
-                style={{ borderRadius: tokens.radii.md }}
-              >
-                <Card.Content>
-                  <Text>{a.title}</Text>
-                  <Text
-                    style={{
-                      marginTop: tokens.spacing.xs,
-                      opacity: tokens.typography.opacities.muted,
-                    }}
-                  >
-                    {a.description}
-                  </Text>
-                </Card.Content>
-              </Card>
-            ))}
-          </View>
-        </ScrollView>
-      )}
+        )}
+      </ScrollView>
 
       <ScrollTop visible={showScrollTop} onPress={scrollToTop} />
     </View>
