@@ -5,8 +5,8 @@ import {
   Settings,
   Plus,
   LogOut,
-  CalendarPlus,
-  DoorOpen,
+  MessageCircle,
+  Headset,
 } from "lucide-react-native";
 import { Text, useTheme } from "react-native-paper";
 import { useDesign } from "../../contexts/designContext";
@@ -26,7 +26,6 @@ export default function FloatingTabBar({ state, navigation }: any) {
   const { signOut } = useAuth();
   const { modal, dismissModal } = useOverlay();
   const { hideTabBar, setHideTabBar } = useTabs();
-
   const translateY = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(1)).current;
 
@@ -70,19 +69,20 @@ export default function FloatingTabBar({ state, navigation }: any) {
           }}
         >
           <ActionItem
-            label="Apply Leave"
-            icon={<CalendarPlus size={24} color={colors.primary} />}
+            label="Live Chat (Customer)"
+            icon={<MessageCircle size={24} color={colors.primary} />}
             onPress={() => {
               dismissModal();
-              router.push("/a/main");
+              router.push("/a/customer");
             }}
           />
+
           <ActionItem
-            label="Apply Room"
-            icon={<DoorOpen size={24} color={colors.primary} />}
+            label="Live Chat (Agent)"
+            icon={<Headset size={24} color={colors.primary} />}
             onPress={() => {
               dismissModal();
-              router.push("/a/newsflash");
+              router.push("/a/agent");
             }}
           />
         </View>

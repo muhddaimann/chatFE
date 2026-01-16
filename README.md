@@ -1,138 +1,128 @@
-# 🏢 Faith Manage
+# 💬 LiveChat
 
-Manager and admin system for overseeing people, approvals, and workplace operations.
+Live chat and customer support application for telecom companies.
 
 ---
 
 ## Brand Tagline
 
-Faith Manage — Leading teams with clarity and control
+**LiveChat — Connecting customers to support, instantly**
 
-### Brand Colors
+---
 
-- primary: '#5B5F97',
-- secondary: '#A14F66',
+## Brand Colors
 
-```bash
+- **Primary:** `#2F80ED`
+- **Secondary:** `#27AE60`
 
-├─ About
-│ ├─ Mission — Enable managers and admins to efficiently oversee teams and workplace operations.
-│ ├─ Problem — Managers and HR lack a clear, centralized system to approve requests, monitor attendance, and manage resources.
-│ ├─ Outcome — Faster approvals, better oversight, and smoother people operations.
-│ ├─ Positioning — A management and approval system (not a full enterprise HR or payroll platform).
-│
-├─ User Persona
-│ ├─ Primary — People managers approving leave and monitoring team activity.
-│ ├─ Secondary — HR and admins managing announcements and office resources.
-│ ├─ Tertiary — Operations leads overseeing workforce availability.
-│
-│ ├─ Pain
-│ │ ├─ Manual or delayed leave approvals.
-│ │ ├─ Limited visibility into team attendance.
-│ │ ├─ Announcements difficult to manage and track.
-│ │ ├─ Office room usage lacks oversight.
-│
-│ ├─ Goal
-│ │ ├─ Review and approve employee leave efficiently.
-│ │ ├─ Monitor team attendance and availability.
-│ │ ├─ Publish and manage company announcements.
-│ │ ├─ Oversee office room bookings and usage.
-│
-├─ Core Jobs-to-be-Done
-│ ├─ Approve — Review and act on employee leave requests.
-│ ├─ Monitor — Track team attendance and work status.
-│ ├─ Communicate — Create and manage announcements.
-│ ├─ Oversee — Manage office room availability and bookings.
-│
-├─ Core Features
-│ ├─ Attendance Oversight
-│ │ ├─ View team and department attendance.
-│ │ ├─ Filters by date, status, and employee.
-│
-│ ├─ Leave Approvals
-│ │ ├─ Approve or reject leave applications.
-│ │ ├─ View leave history and balances.
-│ │ ├─ Approval audit trail.
-│
-│ ├─ Announcements Management
-│ │ ├─ Create, edit, and publish announcements.
-│ │ ├─ Track read and acknowledgment status.
-│
-│ ├─ Office Room Management
-│ │ ├─ Manage room availability and time slots.
-│ │ ├─ View all bookings and resolve conflicts.
-│
-│ ├─ User & Profile Oversight
-│ │ ├─ View employee profiles and roles.
-│ │ ├─ Basic role and access visibility.
-│
-├─ Quality-of-life
-│ ├─ Dashboard-focused layout for quick decisions.
-│ ├─ Web and tablet friendly experience.
-│ ├─ Fast access to approvals and alerts.
-│ ├─ Light and dark mode support.
-│
-├─ Non-Goals (for now)
-│ ├─ No payroll, tax, or accounting modules.
-│ ├─ No advanced performance appraisal system.
-│ ├─ No external recruitment or onboarding workflows.
-```
+---
 
-manage/
-├─ .expo/
-│  ├─ types/
-│  │  └─ router.d.ts
-│  ├─ web/
-│  │  └─ cache/
-│  │     └─ production/
-│  │        └─ images/
-│  │           └─ favicon/
-│  │              └─ favicon-24272cdaeff82cc5facdaccd982a6f05b60c4504704bbf94c19a6388659880bb-contain-transparent/
-│  │                 └─ favicon-48.png
-│  ├─ devices.json
-│  └─ README.md
-├─ app/
-│  ├─ (modals)/
-│  │  ├─ _layout.tsx
-│  │  ├─ forgot.tsx
-│  │  ├─ signIn.tsx
-│  │  └─ signUp.tsx
-│  ├─ (tabs)/
-│  │  ├─ a/
-│  │  │  ├─ _layout.tsx
-│  │  │  └─ index.tsx
-│  │  ├─ b/
-│  │  │  ├─ _layout.tsx
-│  │  │  └─ index.tsx
-│  │  └─ _layout.tsx
-│  ├─ _layout.tsx
-│  ├─ goodbye.tsx
-│  ├─ index.tsx
-│  └─ welcome.tsx
-├─ assets/
-├─ components/
-│  ├─ a/
-│  │  └─ header.tsx
-│  ├─ b/
-│  │  └─ header.tsx
-│  └─ shared/
-│     ├─ alert.tsx
-│     ├─ confirm.tsx
-│     ├─ header.tsx
-│     ├─ modal.tsx
-│     └─ toast.tsx
-├─ constants/
-│  ├─ design.ts
-│  └─ theme.ts
-├─ contexts/
-│  ├─ authContext.tsx
-│  ├─ designContext.tsx
-│  ├─ overlayContext.tsx
-│  └─ themeContext.tsx
-├─ hooks/
-├─ .gitignore
-├─ app.json
-├─ package-lock.json
-├─ package.json
-├─ README.md
-└─ tsconfig.json
+## About
+
+### Mission
+
+Enable telecom support teams to deliver fast, reliable, real-time assistance to customers.
+
+### Problem
+
+Customers experience long wait times, fragmented support channels, and slow issue resolution.
+
+### Outcome
+
+Faster responses, improved customer satisfaction, and clearer customer support workflows.
+
+### Positioning
+
+A live chat and support management system — **not** a full CRM or ticketing platform.
+
+---
+
+## User Personas
+
+### Primary
+
+Customer service agents handling live chat conversations.
+
+### Secondary
+
+Support supervisors monitoring chat queues and agent performance.
+
+### Tertiary
+
+Operations managers overseeing overall customer support efficiency.
+
+---
+
+## User Pain Points
+
+- Long customer wait times
+- Difficulty handling multiple chats simultaneously
+- Limited visibility into agent workload and queue status
+- Poor conversation context across interactions
+
+---
+
+## User Goals
+
+- Respond to customers quickly via live chat
+- Manage multiple conversations efficiently
+- Monitor chat queues and agent availability
+- Review chat history and issue context
+
+---
+
+## Core Jobs-to-be-Done
+
+- **Respond** — Answer customer inquiries in real time
+- **Resolve** — Assist customers with service, billing, or account issues
+- **Monitor** — Track queues, wait times, and agent activity
+- **Review** — Access past conversations for quality and context
+
+---
+
+## Core Features
+
+### Live Chat Conversations
+
+- Real-time messaging between customers and agents
+- Typing indicators and message delivery status
+
+### Chat Queue Management
+
+- View incoming chat requests
+- Auto or manual chat assignment
+- Queue prioritization and routing
+
+### Agent Workspace
+
+- Handle multiple chats in a single interface
+- Agent status and availability control
+- Quick replies and canned responses
+
+### Chat History & Customer Context
+
+- View previous chat conversations
+- Basic customer details and issue summaries
+
+### Supervisor & Admin Oversight
+
+- Monitor active chats and queues
+- Track agent workload and response times
+- Access chat logs and basic reports
+
+---
+
+## Quality of Life
+
+- Dashboard-first layout for agents and supervisors
+- Optimized for desktop and tablet usage
+- Low-latency message delivery
+- Light and dark mode support
+
+---
+
+## Non-Goals (for Now)
+
+- No full CRM or customer lifecycle management
+- No advanced AI chatbot automation
+- No outbound marketing or broadcast messaging

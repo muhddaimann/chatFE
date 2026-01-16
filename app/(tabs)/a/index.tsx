@@ -1,105 +1,133 @@
 import React from "react";
-import { ScrollView } from "react-native";
-import { useTheme, Button } from "react-native-paper";
+import { View, ScrollView } from "react-native";
+import { Text, useTheme, Card, Button } from "react-native-paper";
+import { Zap, Bell } from "lucide-react-native";
 import { useDesign } from "../../../contexts/designContext";
-import useHome from "../../../hooks/useHome";
-import Header from "../../../components/a/header";
-import MainCard from "../../../components/a/mainCard";
-import SectionHeader from "../../../components/shared/secHeader";
-import TwoRow from "../../../components/a/twoRow";
-import CarouselRow from "../../../components/a/newsflashCarousel";
-import ScrollTop from "../../../components/shared/scrollTop";
-import { CalendarCheck, Bell, Clock, DoorOpen } from "lucide-react-native";
 import { useGesture } from "../../../hooks/useGesture";
-import { router } from "expo-router";
+import useHome from "../../../hooks/useHome";
+import FullLoading from "../../../components/shared/fullLoad";
+import ScrollTop from "../../../components/shared/scrollTop";
+import SectionHeader from "../../../components/shared/secHeader";
+import Header from "../../../components/a/header";
 
 export default function Home() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
-  const { greeting, user, newsFlash } = useHome();
   const { scrollRef, onScroll, scrollToTop, showScrollTop } = useGesture();
-  if (!user) return null;
+  const { loading, data } = useHome();
 
   return (
-    <>
-      <ScrollView
-        ref={scrollRef}
-        onScroll={(e) => onScroll(e.nativeEvent)}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        style={{ flex: 1, backgroundColor: colors.background }}
-        contentContainerStyle={{
-          paddingHorizontal: tokens.spacing.lg,
-          paddingBottom: tokens.spacing["3xl"] * 2.5,
-          gap: tokens.spacing.md,
-        }}
-      >
-        <Header
-          greeting={greeting}
-          name={user.name}
-          role={user.role}
-          initials={user.initials}
-          status="ACTIVE"
-        />
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <Header />
 
-        <MainCard />
-
-        <SectionHeader
-          icon={<Bell size={24} color={colors.primary} />}
-          head="Newsflash"
-          subHeader="Latest announcements & updates"
-          rightSlot={
-            <Button
-              mode="text"
-              compact
-              onPress={() => router.push("/a/newsflash")}
-              labelStyle={{ color: colors.primary, fontWeight: "600" }}
-            >
-              Read More
-            </Button>
-          }
-        />
-
-        <CarouselRow data={newsFlash} />
-
-        <SectionHeader
-          icon={<DoorOpen size={26} color={colors.primary} />}
-          head="Room Booking"
-          subHeader="Got a meeting to plan? Check here"
-          rightSlot={
-            <Button
-              mode="text"
-              compact
-              onPress={() => router.push("/a/room")}
-              labelStyle={{ color: colors.primary, fontWeight: "600" }}
-            >
-              Check Rooms
-            </Button>
-          }
-        />
-
-        <TwoRow
-          left={{
-            amount: 1,
-            label: "Active booking",
-            icon: <CalendarCheck size={24} color={colors.onPrimary} />,
-            bgColor: colors.primary,
-            textColor: colors.onPrimary,
-            labelColor: colors.onPrimary,
+      {loading || !data ? (
+        <View style={{ flex: 1, padding: tokens.spacing.lg }}>
+          <FullLoading layout={[1, 2, 2, 2, 2, 2]} />
+        </View>
+      ) : (
+        <ScrollView
+          ref={scrollRef}
+          onScroll={(e) => onScroll(e.nativeEvent)}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            padding: tokens.spacing.lg,
+            gap: tokens.spacing.lg,
           }}
-          right={{
-            amount: 0,
-            label: "Booking history",
-            icon: <Clock size={24} color={colors.onPrimaryContainer} />,
-            bgColor: colors.primaryContainer,
-            textColor: colors.onPrimaryContainer,
-            labelColor: colors.onPrimaryContainer,
-          }}
-        />
-        
-      </ScrollView>
+        >
+          <Card mode="elevated" style={{ borderRadius: tokens.radii.lg }}>
+            <Card.Content style={{ gap: tokens.spacing.sm }}>
+              {data.plan.balances.map((b) => (
+                <View
+                  key={b.label}
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <Text>{b.label}</Text>
+                  <Text>
+                    {b.value}
+                    {b.unit ? ` ${b.unit}` : ""}
+                  </Text>
+                </View>
+              ))}
+            </Card.Content>
+          </Card>
+
+          <View style={{ gap: tokens.spacing.sm }}>
+            <SectionHeader
+              icon={<Zap size={18} color={colors.primary} />}
+              head="Quick Actions"
+            />
+
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: tokens.spacing.sm,
+              }}
+            >
+              {data.quickActions.map((a) => (
+                <Card
+                  key={a.id}
+                  mode="elevated"
+                  style={{
+                    flexBasis: "48%",
+                    borderRadius: tokens.radii.md,
+                  }}
+                >
+                  <Card.Content>
+                    <Text>{a.label}</Text>
+                  </Card.Content>
+                </Card>
+              ))}
+            </View>
+          </View>
+
+          <View style={{ gap: tokens.spacing.sm }}>
+            <SectionHeader
+              icon={<Bell size={18} color={colors.primary} />}
+              head="Announcements"
+              subHeader="Latest updates and notices"
+              rightSlot={
+                <Button
+                  mode="text"
+                  compact
+                  labelStyle={{
+                    fontWeight: "600",
+                    color: colors.primary,
+                  }}
+                >
+                  View all
+                </Button>
+              }
+            />
+
+            {data.announcements.map((a) => (
+              <Card
+                key={a.id}
+                mode="elevated"
+                style={{ borderRadius: tokens.radii.md }}
+              >
+                <Card.Content>
+                  <Text>{a.title}</Text>
+                  <Text
+                    style={{
+                      marginTop: tokens.spacing.xs,
+                      opacity: tokens.typography.opacities.muted,
+                    }}
+                  >
+                    {a.description}
+                  </Text>
+                </Card.Content>
+              </Card>
+            ))}
+          </View>
+        </ScrollView>
+      )}
 
       <ScrollTop visible={showScrollTop} onPress={scrollToTop} />
-    </>
+    </View>
   );
 }

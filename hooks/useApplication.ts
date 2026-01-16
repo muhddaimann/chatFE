@@ -1,10 +1,6 @@
 import { useMemo, useEffect, useState } from "react";
 import { useTheme } from "react-native-paper";
 
-/* =======================
-   TYPES
-======================= */
-
 export type LeaveStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
 export type LeaveStatusTone = "secondary" | "tertiary" | "error" | "neutral";
 

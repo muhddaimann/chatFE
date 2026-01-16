@@ -1,84 +1,67 @@
-import React, { useMemo, useState } from "react";
-import { ScrollView, View, Pressable } from "react-native";
-import { Text, useTheme } from "react-native-paper";
+import React from "react";
+import { View, ScrollView } from "react-native";
+import { Text, useTheme, Card } from "react-native-paper";
 import { useDesign } from "../../../contexts/designContext";
-import useHome, { NewsFlash, NewsPriority } from "../../../hooks/useHome";
-import Header from "../../../components/shared/header";
-import ScrollTop from "../../../components/shared/scrollTop";
 import { useGesture } from "../../../hooks/useGesture";
-import NewsflashList from "../../../components/a/newsflashList";
+import useHome from "../../../hooks/useHome";
+import FullLoading from "../../../components/shared/fullLoad";
+import ScrollTop from "../../../components/shared/scrollTop";
+import Header from "../../../components/shared/header";
 
-type PriorityFilter = "ALL" | NewsPriority;
-
-const PRIORITIES: PriorityFilter[] = ["ALL", "CRITICAL", "IMPORTANT", "NORMAL"];
-
-export default function NewsflashPage() {
+export default function Newsflash() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
-  const { newsFlash } = useHome();
+
   const { scrollRef, onScroll, scrollToTop, showScrollTop } = useGesture({
     controlNav: false,
   });
 
-  const [priority, setPriority] = useState<PriorityFilter>("ALL");
-
-  const filteredData = useMemo<NewsFlash[]>(() => {
-    if (priority === "ALL") return newsFlash;
-    return newsFlash.filter((n) => n.priority === priority);
-  }, [newsFlash, priority]);
+  const { loading, data } = useHome();
 
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
         ref={scrollRef}
         onScroll={(e) => onScroll(e.nativeEvent)}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        style={{ flex: 1, backgroundColor: colors.background }}
         contentContainerStyle={{
           paddingHorizontal: tokens.spacing.lg,
-          paddingBottom: tokens.spacing["3xl"] * 2,
-          gap: tokens.spacing.sm,
+          paddingBottom: tokens.spacing.lg * 8,
+          gap: tokens.spacing.lg,
         }}
       >
-        <Header title="Newsflash" subtitle="All announcements & updates" />
+        <Header title="Newsflash" subtitle="All announcements and updates" />
 
-        <View style={{ flexDirection: "row", gap: tokens.spacing.sm }}>
-          {PRIORITIES.map((p) => {
-            const active = p === priority;
-
-            return (
-              <Pressable
-                key={p}
-                onPress={() => setPriority(p)}
-                style={({ pressed }) => ({
-                  paddingHorizontal: tokens.spacing.md,
-                  paddingVertical: tokens.spacing.sm,
-                  borderRadius: tokens.radii.full,
-                  backgroundColor: active
-                    ? colors.primary
-                    : colors.surfaceVariant,
-                  opacity: pressed ? 0.9 : 1,
-                })}
-              >
+        {loading || !data ? (
+          <FullLoading layout={[1, 1, 1, 1]} />
+        ) : (
+          data.announcements.map((a) => (
+            <Card
+              key={a.id}
+              mode="elevated"
+              style={{ borderRadius: tokens.radii.md }}
+            >
+              <Card.Content>
+                <Text variant="titleSmall">{a.title}</Text>
                 <Text
-                  variant="labelMedium"
                   style={{
-                    color: active ? colors.onPrimary : colors.onSurfaceVariant,
-                    fontWeight: active ? "700" : "500",
+                    marginTop: tokens.spacing.xs,
+                    opacity: tokens.typography.opacities.muted,
                   }}
                 >
-                  {p}
+                  {a.date}
                 </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <NewsflashList data={filteredData} />
+                <Text style={{ marginTop: tokens.spacing.sm }}>
+                  {a.description}
+                </Text>
+              </Card.Content>
+            </Card>
+          ))
+        )}
       </ScrollView>
 
       <ScrollTop visible={showScrollTop} onPress={scrollToTop} />
-    </>
+    </View>
   );
 }

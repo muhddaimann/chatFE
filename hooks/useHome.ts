@@ -1,109 +1,127 @@
 import { useEffect, useMemo, useState } from "react";
 
-export type NewsPriority = "NORMAL" | "IMPORTANT" | "CRITICAL";
-
-export const NEWS_PRIORITY_COLOR: Record<NewsPriority, string> = {
-  CRITICAL: "#EF4444",
-  IMPORTANT: "#F59E0B",
-  NORMAL: "#10B981",
+export type Balance = {
+  label: string;
+  value: string;
+  unit?: string;
 };
 
-export type NewsFlash = {
+export type Usage = {
+  type: "data" | "call" | "sms";
+  used: number;
+  total: number;
+  unit: string;
+};
+
+export type Plan = {
+  name: string;
+  expiryDate: string;
+  balances: Balance[];
+  usages: Usage[];
+};
+
+export type Announcement = {
   id: string;
   title: string;
-  body: string;
+  description: string;
   date: string;
-  priority: NewsPriority;
-  byDepartment: string;
-  by: string;
 };
 
-export type UserProfile = {
-  name: string;
-  role: string;
-  initials: string;
+export type QuickAction = {
+  id: string;
+  label: string;
+  icon: string;
 };
 
-export type DayStatus =
-  | "NOT_CHECKED_IN"
-  | "WORKING"
-  | "ON_LEAVE"
-  | "COMPLETED"
-  | "PUBLIC_HOLIDAY"
-  | "OFF_DAY"
-  | "REST_DAY";
+export type HomeData = {
+  msisdn: string;
+  status: "active" | "suspended";
+  plan: Plan;
+  announcements: Announcement[];
+  quickActions: QuickAction[];
+};
 
-
-function formatToday() {
-  return new Date().toLocaleDateString("en-MY", {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-  });
-}
-
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 18) return "Good afternoon";
-  return "Good evening";
-}
-
+const HOME_DATA: HomeData = {
+  msisdn: "012-345 6789",
+  status: "active",
+  plan: {
+    name: "Unlimited Max 5G",
+    expiryDate: "2026-03-31",
+    balances: [
+      { label: "Data", value: "Unlimited" },
+      { label: "Calls", value: "500", unit: "mins" },
+      { label: "SMS", value: "200", unit: "sms" },
+    ],
+    usages: [
+      { type: "data", used: 45, total: 100, unit: "GB" },
+      { type: "call", used: 120, total: 500, unit: "mins" },
+      { type: "sms", used: 40, total: 200, unit: "sms" },
+    ],
+  },
+  announcements: [
+    {
+      id: "1",
+      title: "Network Maintenance",
+      description: "Scheduled maintenance on 20 Jan 2026, 1AM–5AM.",
+      date: "2026-01-18",
+    },
+    {
+      id: "2",
+      title: "New Roaming Pass",
+      description: "Roam in 30+ countries with new roaming passes.",
+      date: "2026-01-10",
+    },
+    {
+      id: "3",
+      title: "Network Maintenance",
+      description: "Scheduled maintenance on 20 Jan 2026, 1AM–5AM.",
+      date: "2026-01-18",
+    },
+    {
+      id: "4",
+      title: "New Roaming Pass",
+      description: "Roam in 30+ countries with new roaming passes.",
+      date: "2026-01-10",
+    },
+    {
+      id: "5",
+      title: "Network Maintenance",
+      description: "Scheduled maintenance on 20 Jan 2026, 1AM–5AM.",
+      date: "2026-01-18",
+    },
+    {
+      id: "6",
+      title: "New Roaming Pass",
+      description: "Roam in 30+ countries with new roaming passes.",
+      date: "2026-01-10",
+    },
+  ],
+  quickActions: [
+    { id: "topup", label: "Top Up", icon: "plus" },
+    { id: "addons", label: "Add-ons", icon: "shopping-bag" },
+    { id: "livechat", label: "Live Chat", icon: "message-circle" },
+    { id: "usage", label: "Usage", icon: "bar-chart" },
+  ],
+};
 
 export default function useHome() {
-  const today = useMemo(formatToday, []);
-  const greeting = useMemo(getGreeting, []);
-
-  const user: UserProfile = useMemo(
-    () => ({
-      name: "John Doe",
-      role: "Software Engineer",
-      initials: "JD",
-    }),
-    []
-  );
-
-  const dayStatus: DayStatus = "WORKING";
-
-  const [activeBookings] = useState([
-    { id: "1", room: "Meeting Room A", Tag: "Upcoming" },
-    { id: "2", room: "Conference Room", Tag: "Upcoming" },
-  ]);
-
-  const [newsFlash, setNewsFlash] = useState<NewsFlash[]>([]);
+  const [data, setData] = useState<HomeData | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setNewsFlash([
-      {
-        id: "1",
-        title: "System Maintenance",
-        body: "Scheduled maintenance tonight at 11 PM.",
-        date: new Date().toISOString(),
-        priority: "IMPORTANT",
-        byDepartment: "IT",
-        by: "Admin",
-      },
-      {
-        id: "2",
-        title: "Fire Drill",
-        body: "Fire drill scheduled this Friday.",
-        date: new Date().toISOString(),
-        priority: "NORMAL",
-        byDepartment: "HR",
-        by: "HR Team",
-      },
-    ]);
+    const t = setTimeout(() => {
+      setData(HOME_DATA);
+      setLoading(false);
+    }, 1000);
+
+    return () => clearTimeout(t);
   }, []);
 
+  const isActive = useMemo(() => data?.status === "active", [data]);
+
   return {
-    today,
-    greeting,
-    user,
-    attendance: null,
-    loading: false,
-    dayStatus,
-    activeBookings,
-    newsFlash,
-    NEWS_PRIORITY_COLOR,
+    loading,
+    data,
+    isActive,
   };
 }
