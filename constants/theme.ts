@@ -49,39 +49,43 @@ export const lightTheme: MD3Theme = {
   fonts,
   colors: {
     ...MD3LightTheme.colors,
-    primary: "#5B5F97",
+
+    // BRAND
+    primary: "#F37021", // U Mobile orange
     onPrimary: "#FFFFFF",
-    primaryContainer: "#C7C9E9",
-    onPrimaryContainer: "#1C1E47",
+    primaryContainer: "#FFD8BF",
+    onPrimaryContainer: "#4A1F00",
 
-    secondary: "#A14F66",
+    secondary: "#121212", // Black accent
     onSecondary: "#FFFFFF",
-    secondaryContainer: "#E1B5C1",
-    onSecondaryContainer: "#3F1F29",
+    secondaryContainer: "#E0E0E0",
+    onSecondaryContainer: "#121212",
 
-    tertiary: "#6D9886",
+    tertiary: "#666666",
     onTertiary: "#FFFFFF",
-    tertiaryContainer: "#C7DDD3",
-    onTertiaryContainer: "#223B34",
+    tertiaryContainer: "#EDEDED",
+    onTertiaryContainer: "#2A2A2A",
 
     error: "#D14343",
     onError: "#FFFFFF",
     errorContainer: "#F3BDBD",
     onErrorContainer: "#5C1A1A",
 
+    background: "#FFFFFF",
+    onBackground: "#121212",
+
     surface: "#FFFFFF",
-    onSurface: "#1A1A1A",
-    surfaceVariant: "#E2E4EC",
+    onSurface: "#121212",
+    surfaceVariant: "#F5F5F5",
     onSurfaceVariant: "#333333",
 
-    background: "#F4F5F7",
-    onBackground: "#121212",
-    outline: "#B0B3C1",
-    shadow: "#A0A3B0",
+    outline: "#BDBDBD",
+    shadow: "#000000",
     scrim: "#000000",
-    surfaceDisabled: "rgba(26,27,30,0.12)",
-    onSurfaceDisabled: "rgba(26,27,30,0.38)",
-    backdrop: "rgba(26,27,30,0.4)",
+
+    surfaceDisabled: "rgba(18,18,18,0.12)",
+    onSurfaceDisabled: "rgba(18,18,18,0.38)",
+    backdrop: "rgba(0,0,0,0.4)",
 
     elevation: { ...MD3LightTheme.colors.elevation },
   },
@@ -93,19 +97,21 @@ export const darkTheme: MD3Theme = {
   fonts,
   colors: {
     ...MD3DarkTheme.colors,
-    primary: "#AEB0E5",
-    onPrimary: "#23264C",
-    primaryContainer: "#5B5F97",
+
+    // BRAND
+    primary: "#F37021", // Same orange
+    onPrimary: "#1A1A1A",
+    primaryContainer: "#C95612",
     onPrimaryContainer: "#FFFFFF",
 
-    secondary: "#E7A6B4",
-    onSecondary: "#4A2430",
-    secondaryContainer: "#A14F66",
+    secondary: "#FFFFFF",
+    onSecondary: "#121212",
+    secondaryContainer: "#2A2A2A",
     onSecondaryContainer: "#FFFFFF",
 
-    tertiary: "#AECFC3",
-    onTertiary: "#1C322B",
-    tertiaryContainer: "#6D9886",
+    tertiary: "#BDBDBD",
+    onTertiary: "#121212",
+    tertiaryContainer: "#3A3A3A",
     onTertiaryContainer: "#FFFFFF",
 
     error: "#B35C5C",
@@ -113,19 +119,21 @@ export const darkTheme: MD3Theme = {
     errorContainer: "#8C3B3B",
     onErrorContainer: "#FFFFFF",
 
-    surface: "#262626",
-    onSurface: "#F1F1F1",
-    surfaceVariant: "#383A46",
-    onSurfaceVariant: "#D4D6E2",
+    background: "#121212",
+    onBackground: "#FFFFFF",
 
-    background: "#1A1A1A",
-    onBackground: "#F4F4F4",
-    outline: "#5E6170",
-    shadow: "#A0A3B0",
+    surface: "#1E1E1E",
+    onSurface: "#FFFFFF",
+    surfaceVariant: "#2A2A2A",
+    onSurfaceVariant: "#E0E0E0",
+
+    outline: "#5E5E5E",
+    shadow: "#000000",
     scrim: "#000000",
-    surfaceDisabled: "rgba(227,227,232,0.12)",
-    onSurfaceDisabled: "rgba(227,227,232,0.38)",
-    backdrop: "rgba(0,0,0,0.4)",
+
+    surfaceDisabled: "rgba(255,255,255,0.12)",
+    onSurfaceDisabled: "rgba(255,255,255,0.38)",
+    backdrop: "rgba(0,0,0,0.6)",
 
     elevation: { ...MD3DarkTheme.colors.elevation },
   },

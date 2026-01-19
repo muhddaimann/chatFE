@@ -10,7 +10,7 @@ import { router } from "expo-router";
 function Header() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
-  const { data } = useHome();
+  const { data } = useHome({ simulate: false });
   const { openUserModal } = useUserModal();
 
   const initials = data?.msisdn

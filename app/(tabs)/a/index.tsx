@@ -22,7 +22,7 @@ export default function Home() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
   const { scrollRef, onScroll, scrollToTop, showScrollTop } = useGesture();
-  const { loading, data } = useHome({ simulate: false });
+  const { loading, data } = useHome();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -31,7 +31,10 @@ export default function Home() {
         onScroll={(e) => onScroll(e.nativeEvent)}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: tokens.spacing.lg }}
+        contentContainerStyle={{
+          paddingBottom: tokens.spacing.lg,
+          backgroundColor: colors.background,
+        }}
       >
         <Header />
 

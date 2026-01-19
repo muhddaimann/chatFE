@@ -1,12 +1,12 @@
 import { ScrollView, View } from "react-native";
 import { useTheme, Text } from "react-native-paper";
 import { useDesign } from "../../../contexts/designContext";
-import useMain from "../../../hooks/useMain";
+import useMain from "../../../hooks/useCustomer";
 import ScrollTop from "../../../components/shared/scrollTop";
 import { useGesture } from "../../../hooks/useGesture";
 import Header from "../../../components/shared/header";
 
-export default function MainPage() {
+export default function Agent() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
   const { attendance, summary, loading } = useMain();
