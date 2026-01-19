@@ -17,15 +17,22 @@ import FullLoading from "../../../components/shared/fullLoad";
 import ScrollTop from "../../../components/shared/scrollTop";
 import SectionHeader from "../../../components/shared/secHeader";
 import Header from "../../../components/a/header";
+import { useRouter } from "expo-router";
 
 export default function Home() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
+  const router = useRouter();
   const { scrollRef, onScroll, scrollToTop, showScrollTop } = useGesture();
   const { loading, data } = useHome();
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+      }}
+    >
       <ScrollView
         ref={scrollRef}
         onScroll={(e) => onScroll(e.nativeEvent)}
@@ -33,17 +40,24 @@ export default function Home() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingBottom: tokens.spacing.lg,
-          backgroundColor: colors.background,
         }}
       >
-        <Header />
+        <View style={{ backgroundColor: colors.surface }}>
+          <Header />
+        </View>
 
         {loading || !data ? (
           <View style={{ padding: tokens.spacing.lg }}>
             <FullLoading layout={[1, 2, 2, 2, 2, 2]} />
           </View>
         ) : (
-          <View style={{ padding: tokens.spacing.lg, gap: tokens.spacing.lg }}>
+          <View
+            style={{
+              paddingVertical: tokens.spacing.md,
+              paddingHorizontal: tokens.spacing.lg,
+              gap: tokens.spacing.md,
+            }}
+          >
             <Card
               mode="elevated"
               style={{
@@ -91,7 +105,11 @@ export default function Home() {
               </Card.Content>
             </Card>
 
-            <View style={{ gap: tokens.spacing.sm }}>
+            <View
+              style={{
+                gap: tokens.spacing.sm,
+              }}
+            >
               <SectionHeader
                 icon={<Zap size={18} color={colors.primary} />}
                 head="Quick Actions"
@@ -127,7 +145,11 @@ export default function Home() {
               </View>
             </View>
 
-            <View style={{ gap: tokens.spacing.sm }}>
+            <View
+              style={{
+                gap: tokens.spacing.sm,
+              }}
+            >
               <SectionHeader
                 icon={<Bell size={18} color={colors.primary} />}
                 head="Announcements"
@@ -136,6 +158,7 @@ export default function Home() {
                   <Button
                     mode="text"
                     compact
+                    onPress={() => router.push("/a/newsflash")}
                     labelStyle={{
                       fontWeight: "600",
                       color: colors.primary,

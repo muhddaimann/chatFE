@@ -37,7 +37,7 @@ export default function ScrollTop({
       pointerEvents={visible ? "auto" : "none"}
       style={{
         position: "absolute",
-        top: tokens.spacing.lg,
+        top: tokens.spacing["2xl"],
         left: "50%",
         transform: [{ translateX: -26 }, { translateY }],
         opacity,
@@ -46,8 +46,8 @@ export default function ScrollTop({
       <Pressable
         onPress={onPress}
         style={{
-          width: 30,
-          height: 30,
+          width: 36,
+          height: 36,
           borderRadius: tokens.radii.full,
           backgroundColor: colors.primary,
           alignItems: "center",

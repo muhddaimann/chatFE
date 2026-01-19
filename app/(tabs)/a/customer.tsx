@@ -1,17 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  View,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Keyboard,
-} from "react-native";
-import { Text, TextInput, useTheme } from "react-native-paper";
+import { View, KeyboardAvoidingView, Platform, Keyboard } from "react-native";
+import { Text, useTheme } from "react-native-paper";
 import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { useDesign } from "../../../contexts/designContext";
 import { useGesture } from "../../../hooks/useGesture";
 import Header from "../../../components/shared/header";
 import ScrollTop from "../../../components/shared/scrollTop";
+import ChatConsole from "../../../components/a/chatConsole";
 
 type Message = {
   id: string;
@@ -19,17 +14,14 @@ type Message = {
   text: string;
 };
 
-export default function ChatScreen() {
+export default function Customer() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
-
   const { onScroll, showScrollTop } = useGesture({
     controlNav: false,
   });
 
   const listRef = useRef<FlashListRef<Message> | null>(null);
-
-  const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
 
   useEffect(() => {
@@ -45,12 +37,7 @@ export default function ChatScreen() {
     return () => sub.remove();
   }, []);
 
-  const sendMessage = () => {
-    if (!input.trim()) return;
-
-    const text = input;
-    setInput("");
-
+  const handleSend = (text: string) => {
     setMessages((m) => [
       ...m,
       { id: `c-${Date.now()}`, role: "customer", text },
@@ -70,11 +57,11 @@ export default function ChatScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.background }}
+      style={{ flex: 1 }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={80}
+      keyboardVerticalOffset={60}
     >
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={{ paddingHorizontal: tokens.spacing.lg }}>
           <Header title="Customer Support" subtitle="Online" />
         </View>
@@ -87,7 +74,6 @@ export default function ChatScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             paddingHorizontal: tokens.spacing.lg,
-            paddingVertical: tokens.spacing.md,
           }}
           renderItem={({ item }) => {
             const isCustomer = item.role === "customer";
@@ -111,7 +97,7 @@ export default function ChatScreen() {
                 >
                   <Text
                     style={{
-                      color: isCustomer ? colors.onPrimary : colors.onSurface,
+                      color: isCustomer ? colors.onPrimary : colors.onSurfaceVariant,
                       lineHeight: 20,
                     }}
                   >
@@ -123,51 +109,7 @@ export default function ChatScreen() {
           }}
         />
 
-        <View
-          style={{
-            paddingHorizontal: tokens.spacing.md,
-            paddingVertical: tokens.spacing.sm,
-            borderTopWidth: 1,
-            borderColor: colors.outline,
-            backgroundColor: colors.surface,
-            flexDirection: "row",
-            alignItems: "flex-end",
-            gap: tokens.spacing.sm,
-          }}
-        >
-          <TextInput
-            mode="flat"
-            placeholder="Message"
-            value={input}
-            onChangeText={setInput}
-            multiline
-            underlineColor="transparent"
-            activeUnderlineColor="transparent"
-            style={{
-              flex: 1,
-              backgroundColor: colors.surfaceVariant,
-              borderRadius: tokens.radii.lg,
-              paddingHorizontal: tokens.spacing.md,
-            }}
-          />
-
-          <Pressable
-            onPress={sendMessage}
-            disabled={!input.trim()}
-            style={{
-              opacity: input.trim() ? 1 : 0.4,
-              paddingHorizontal: tokens.spacing.md,
-              paddingVertical: tokens.spacing.sm,
-              borderRadius: tokens.radii.lg,
-              backgroundColor: colors.primary,
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ color: colors.onPrimary, fontWeight: "600" }}>
-              Send
-            </Text>
-          </Pressable>
-        </View>
+        <ChatConsole onSend={handleSend} />
 
         <ScrollTop
           visible={showScrollTop}

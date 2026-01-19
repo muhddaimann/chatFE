@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { View, Pressable, Animated } from "react-native";
+import { View, Pressable, Animated, Platform } from "react-native";
 import {
   Home,
   Settings,
@@ -64,8 +64,20 @@ export default function FloatingTabBar({ state, navigation }: any) {
           style={{
             backgroundColor: colors.surface,
             borderRadius: tokens.radii.xl,
-            padding: tokens.spacing["2xl"],
+            paddingVertical: tokens.spacing.md,
+            paddingHorizontal: tokens.spacing.lg,
             gap: tokens.spacing.xl,
+            borderWidth: 1,
+            borderColor: colors.outline,
+            ...Platform.select({
+              ios: {
+                shadowColor: colors.shadow,
+                shadowOpacity: 0.18,
+                shadowRadius: 18,
+                shadowOffset: { width: 0, height: 10 },
+              },
+              android: { elevation: 12 },
+            }),
           }}
         >
           <ActionItem
@@ -108,6 +120,7 @@ export default function FloatingTabBar({ state, navigation }: any) {
           gap: tokens.spacing.lg,
         }}
       >
+        {/* Main tab container */}
         <View
           style={{
             height: 72,
@@ -115,11 +128,19 @@ export default function FloatingTabBar({ state, navigation }: any) {
             backgroundColor: colors.surface,
             flexDirection: "row",
             paddingHorizontal: tokens.spacing.lg,
-            elevation: 16,
-            shadowColor: colors.shadow,
-            shadowOpacity: 0.2,
-            shadowRadius: 22,
-            shadowOffset: { width: 0, height: 12 },
+
+            // outline + soft lift
+            borderWidth: 1,
+            borderColor: colors.outline,
+            ...Platform.select({
+              ios: {
+                shadowColor: colors.shadow,
+                shadowOpacity: 0.16,
+                shadowRadius: 20,
+                shadowOffset: { width: 0, height: 10 },
+              },
+              android: { elevation: 14 },
+            }),
           }}
         >
           {state.routes.map((route: any, index: number) => {
@@ -140,6 +161,7 @@ export default function FloatingTabBar({ state, navigation }: any) {
           })}
         </View>
 
+        {/* Floating action */}
         <Pressable
           onPress={openActions}
           style={{
@@ -149,7 +171,19 @@ export default function FloatingTabBar({ state, navigation }: any) {
             backgroundColor: danger ? colors.error : colors.primary,
             alignItems: "center",
             justifyContent: "center",
-            elevation: 20,
+
+            // stronger focal depth
+            borderWidth: 1,
+            borderColor: danger ? colors.error : colors.primary,
+            ...Platform.select({
+              ios: {
+                shadowColor: colors.shadow,
+                shadowOpacity: 0.28,
+                shadowRadius: 24,
+                shadowOffset: { width: 0, height: 14 },
+              },
+              android: { elevation: 18 },
+            }),
           }}
         >
           {danger ? (

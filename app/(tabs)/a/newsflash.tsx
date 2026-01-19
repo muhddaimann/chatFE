@@ -26,39 +26,46 @@ export default function Newsflash() {
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingHorizontal: tokens.spacing.lg,
           paddingBottom: tokens.spacing.lg * 8,
-          gap: tokens.spacing.lg,
         }}
       >
-        <Header title="Newsflash" subtitle="All announcements and updates" />
+        <View style={{ paddingHorizontal: tokens.spacing.lg }}>
+          <Header title="Newsflash" subtitle="All announcements and updates" />
+        </View>
 
-        {loading || !data ? (
-          <FullLoading layout={[1, 1, 1, 1]} />
-        ) : (
-          data.announcements.map((a) => (
-            <Card
-              key={a.id}
-              mode="elevated"
-              style={{ borderRadius: tokens.radii.md }}
-            >
-              <Card.Content>
-                <Text variant="titleSmall">{a.title}</Text>
-                <Text
-                  style={{
-                    marginTop: tokens.spacing.xs,
-                    opacity: tokens.typography.opacities.muted,
-                  }}
-                >
-                  {a.date}
-                </Text>
-                <Text style={{ marginTop: tokens.spacing.sm }}>
-                  {a.description}
-                </Text>
-              </Card.Content>
-            </Card>
-          ))
-        )}
+        <View
+          style={{
+            paddingHorizontal: tokens.spacing.lg,
+            gap: tokens.spacing.lg,
+          }}
+        >
+          {loading || !data ? (
+            <FullLoading layout={[1, 1, 1, 1]} />
+          ) : (
+            data.announcements.map((a) => (
+              <Card
+                key={a.id}
+                mode="elevated"
+                style={{ borderRadius: tokens.radii.md }}
+              >
+                <Card.Content>
+                  <Text variant="titleSmall">{a.title}</Text>
+                  <Text
+                    style={{
+                      marginTop: tokens.spacing.xs,
+                      opacity: tokens.typography.opacities.muted,
+                    }}
+                  >
+                    {a.date}
+                  </Text>
+                  <Text style={{ marginTop: tokens.spacing.sm }}>
+                    {a.description}
+                  </Text>
+                </Card.Content>
+              </Card>
+            ))
+          )}
+        </View>
       </ScrollView>
 
       <ScrollTop visible={showScrollTop} onPress={scrollToTop} />

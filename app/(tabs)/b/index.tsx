@@ -12,13 +12,20 @@ export default function Settings() {
   return (
     <View
       style={{
-        gap: tokens.spacing.lg,
+        flex: 1,
+        backgroundColor: colors.background,
       }}
     >
-      <Header />
+      <View style={{ backgroundColor: colors.surface }}>
+        <Header />
+      </View>
 
       <View
-        style={{ paddingHorizontal: tokens.spacing.lg, gap: tokens.spacing.lg }}
+        style={{
+          paddingHorizontal: tokens.spacing.lg,
+          paddingTop: tokens.spacing.lg,
+          gap: tokens.spacing.lg,
+        }}
       >
         <View>
           <Text
@@ -30,10 +37,9 @@ export default function Settings() {
           >
             App
           </Text>
-
           <View
             style={{
-              borderRadius: tokens.radii.xl,
+              borderRadius: tokens.radii.lg,
               backgroundColor: colors.surface,
               overflow: "hidden",
             }}

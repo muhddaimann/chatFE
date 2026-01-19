@@ -28,7 +28,7 @@ export default function Header({
         backgroundColor: colors.background,
         flexDirection: "row",
         alignItems: "center",
-        paddingTop: tokens.spacing.md,
+        paddingVertical: tokens.spacing.md,
         gap: tokens.spacing.md,
       }}
     >

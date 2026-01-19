@@ -23,8 +23,8 @@ function Header() {
   return (
     <View
       style={{
+        paddingVertical: tokens.spacing.md,
         paddingHorizontal: tokens.spacing.lg,
-        paddingBottom: tokens.spacing.md,
         backgroundColor: colors.background,
         borderBottomWidth: 1,
         borderBottomColor: colors.surfaceVariant ?? colors.surface,

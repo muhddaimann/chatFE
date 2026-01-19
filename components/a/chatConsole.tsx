@@ -1,81 +1,62 @@
 import React, { useState } from "react";
-import { View, TextInput, Pressable } from "react-native";
-import { useTheme, IconButton } from "react-native-paper";
-import { Send } from "lucide-react-native";
+import { View } from "react-native";
+import { TextInput, IconButton, useTheme } from "react-native-paper";
 import { useDesign } from "../../contexts/designContext";
 
-type ChatConsoleProps = {
-  onSend: (message: string) => void;
-  disabled?: boolean;
+type Props = {
+  onSend: (text: string) => void;
 };
 
-export default function ChatConsole({
-  onSend,
-  disabled = false,
-}: ChatConsoleProps) {
+export default function ChatConsole({ onSend }: Props) {
   const { colors } = useTheme();
   const { tokens } = useDesign();
-  const [text, setText] = useState("");
+
+  const [value, setValue] = useState("");
+
+  const isDisabled = !value.trim();
 
   const handleSend = () => {
-    if (!text.trim()) return;
-    onSend(text.trim());
-    setText("");
+    if (isDisabled) return;
+    onSend(value.trim());
+    setValue("");
   };
 
   return (
     <View
       style={{
-        flexDirection: "row",
-        alignItems: "flex-end",
-        gap: tokens.spacing.sm,
-        paddingHorizontal: tokens.spacing.lg,
+        paddingHorizontal: tokens.spacing.md,
         paddingVertical: tokens.spacing.sm,
         borderTopWidth: 1,
-        borderTopColor: colors.surfaceVariant ?? colors.surface,
-        backgroundColor: colors.background,
+        borderColor: colors.outline,
+        backgroundColor: colors.surface,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: tokens.spacing.sm,
       }}
     >
-      <View
+      <TextInput
+        mode="flat"
+        placeholder="Message"
+        value={value}
+        onChangeText={setValue}
+        underlineColor="transparent"
+        activeUnderlineColor="transparent"
         style={{
           flex: 1,
+          backgroundColor: colors.surfaceVariant,
           borderRadius: tokens.radii.lg,
-          backgroundColor: colors.surface,
           paddingHorizontal: tokens.spacing.md,
-          paddingVertical: tokens.spacing.sm,
         }}
-      >
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder="Type a message…"
-          placeholderTextColor={colors.onSurfaceVariant}
-          multiline
-          editable={!disabled}
-          style={{
-            color: colors.onSurface,
-            maxHeight: 120,
-          }}
-        />
-      </View>
+      />
 
-      <Pressable
+      <IconButton
+        icon="send"
+        size={22}
         onPress={handleSend}
-        disabled={disabled || !text.trim()}
-        style={({ pressed }) => ({
-          width: 44,
-          height: 44,
-          borderRadius: tokens.radii.full,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: disabled
-            ? colors.surfaceVariant
-            : colors.primary,
-          opacity: pressed ? 0.85 : 1,
-        })}
-      >
-        <Send size={20} color={colors.onPrimary} />
-      </Pressable>
+        disabled={isDisabled}
+        iconColor={isDisabled ? colors.onSurfaceDisabled : colors.onPrimary}
+        containerColor={isDisabled ? colors.surfaceVariant : colors.primary}
+      />
     </View>
   );
 }
