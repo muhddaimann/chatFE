@@ -31,6 +31,7 @@ export type QuickAction = {
   id: string;
   label: string;
   icon: string;
+  route: string;
 };
 
 export type HomeData = {
@@ -39,6 +40,13 @@ export type HomeData = {
   plan: Plan;
   announcements: Announcement[];
   quickActions: QuickAction[];
+};
+
+const QUICK_ACTION_ROUTES: Record<string, string> = {
+  topup: "/a/topup",
+  addons: "/a/addons",
+  rewards: "/a/rewards",
+  usage: "/a/usage",
 };
 
 const HOME_DATA: HomeData = {
@@ -83,26 +91,35 @@ const HOME_DATA: HomeData = {
       description: "Roam in 30+ countries with new roaming passes.",
       date: "2026-01-10",
     },
-    {
-      id: "5",
-      title: "Network Maintenance",
-      description: "Scheduled maintenance on 20 Jan 2026, 1AM–5AM.",
-      date: "2026-01-18",
-    },
-    {
-      id: "6",
-      title: "New Roaming Pass",
-      description: "Roam in 30+ countries with new roaming passes.",
-      date: "2026-01-10",
-    },
   ],
   quickActions: [
-    { id: "topup", label: "Top Up", icon: "plus" },
-    { id: "addons", label: "Add-ons", icon: "shopping-bag" },
-    { id: "livechat", label: "Live Chat", icon: "message-circle" },
-    { id: "usage", label: "Usage", icon: "bar-chart" },
+    {
+      id: "topup",
+      label: "Top Up",
+      icon: "plus",
+      route: QUICK_ACTION_ROUTES.topup,
+    },
+    {
+      id: "addons",
+      label: "Add-ons",
+      icon: "shopping-bag",
+      route: QUICK_ACTION_ROUTES.addons,
+    },
+    {
+      id: "rewards",
+      label: "Rewards",
+      icon: "gift",
+      route: QUICK_ACTION_ROUTES.rewards,
+    },
+    {
+      id: "usage",
+      label: "Usage",
+      icon: "bar-chart",
+      route: QUICK_ACTION_ROUTES.usage,
+    },
   ],
 };
+
 
 type UseHomeOptions = {
   simulate?: boolean;

@@ -18,6 +18,7 @@ import ScrollTop from "../../../components/shared/scrollTop";
 import SectionHeader from "../../../components/shared/secHeader";
 import Header from "../../../components/a/header";
 import { useRouter } from "expo-router";
+import QuickAction from "../../../components/a/quickAction";
 
 export default function Home() {
   const { colors } = useTheme();
@@ -104,7 +105,6 @@ export default function Home() {
                 })}
               </Card.Content>
             </Card>
-
             <View
               style={{
                 gap: tokens.spacing.sm,
@@ -115,34 +115,7 @@ export default function Home() {
                 head="Quick Actions"
               />
 
-              <View
-                style={{
-                  flexDirection: "row",
-                  flexWrap: "wrap",
-                  gap: tokens.spacing.sm,
-                }}
-              >
-                {data.quickActions.map((a) => (
-                  <Card
-                    key={a.id}
-                    mode="elevated"
-                    style={{
-                      flexBasis: "48%",
-                      borderRadius: tokens.radii.md,
-                      backgroundColor: colors.surface,
-                    }}
-                  >
-                    <Card.Content
-                      style={{
-                        alignItems: "flex-start",
-                        gap: tokens.spacing.xs,
-                      }}
-                    >
-                      <Chip compact>{a.label}</Chip>
-                    </Card.Content>
-                  </Card>
-                ))}
-              </View>
+              {data && <QuickAction actions={data.quickActions} />}
             </View>
 
             <View

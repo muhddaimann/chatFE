@@ -1,76 +1,158 @@
-import { ScrollView, View } from "react-native";
-import { useTheme, Text } from "react-native-paper";
+import React, { useEffect, useRef } from "react";
+import { View, KeyboardAvoidingView, Platform, Keyboard } from "react-native";
+import { Text, useTheme, ActivityIndicator } from "react-native-paper";
+import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { useDesign } from "../../../contexts/designContext";
-import useMain from "../../../hooks/useCustomer";
-import ScrollTop from "../../../components/shared/scrollTop";
 import { useGesture } from "../../../hooks/useGesture";
 import Header from "../../../components/shared/header";
+import ScrollTop from "../../../components/shared/scrollTop";
+import ChatConsole from "../../../components/a/chatConsole";
+import useAgent from "../../../hooks/useAgent";
 
 export default function Agent() {
   const { colors } = useTheme();
   const { tokens } = useDesign();
-  const { attendance, summary, loading } = useMain();
-  const { scrollRef, onScroll, scrollToTop, showScrollTop } = useGesture({
-    controlNav: false,
-  });
+  const { onScroll, showScrollTop } = useGesture({ controlNav: false });
 
-  if (loading) return null;
+  const listRef = useRef<FlashListRef<any> | null>(null);
+  const { messages, loading, connecting, isCustomerTyping, sendMessage } =
+    useAgent();
+
+  useEffect(() => {
+    listRef.current?.scrollToEnd({ animated: true });
+  }, [messages.length, isCustomerTyping]);
+
+  useEffect(() => {
+    const sub = Keyboard.addListener("keyboardDidShow", () => {
+      requestAnimationFrame(() =>
+        listRef.current?.scrollToEnd({ animated: true })
+      );
+    });
+    return () => sub.remove();
+  }, []);
 
   return (
-    <>
-      <ScrollView
-        ref={scrollRef}
-        onScroll={(e) => onScroll(e.nativeEvent)}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        style={{ flex: 1, backgroundColor: colors.background }}
-        contentContainerStyle={{
-          paddingHorizontal: tokens.spacing.lg,
-          paddingBottom: tokens.spacing["3xl"] * 2,
-          gap: tokens.spacing.lg,
-        }}
-      >
-        <Header title="Main" subtitle="All announcements & updates" />
-
-        <View
-          style={{
-            padding: tokens.spacing.lg,
-            borderRadius: tokens.radii.lg,
-            backgroundColor: colors.surface,
-          }}
-        >
-          <Text variant="titleMedium">Attendance Summary</Text>
-
-          <View
-            style={{
-              marginTop: tokens.spacing.md,
-              flexDirection: "row",
-              justifyContent: "space-between",
-            }}
-          >
-            <Text>Working: {summary.working}</Text>
-            <Text>On Break: {summary.onBreak}</Text>
-            <Text>Completed: {summary.completed}</Text>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      keyboardVerticalOffset={60}
+    >
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <View style={{ backgroundColor: colors.surface }}>
+          <View style={{ paddingHorizontal: tokens.spacing.lg }}>
+            <Header
+              title="Live Chat"
+              subtitle={connecting ? "Connecting…" : "Customer Online"}
+            />
           </View>
         </View>
 
-        {attendance.map((a) => (
+        {loading ? (
           <View
-            key={a.agentId}
             style={{
-              padding: tokens.spacing.lg,
-              borderRadius: tokens.radii.lg,
-              backgroundColor: colors.surface,
+              flex: 1,
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
-            <Text variant="titleSmall">{a.name}</Text>
-            <Text>{a.shift}</Text>
-            <Text>Status: {a.status}</Text>
+            <ActivityIndicator />
           </View>
-        ))}
-      </ScrollView>
+        ) : (
+          <FlashList
+            ref={listRef}
+            data={messages}
+            keyExtractor={(item) => item.id}
+            onScroll={(e) => onScroll(e.nativeEvent)}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingHorizontal: tokens.spacing.lg,
+              paddingTop: tokens.spacing.md,
+              paddingBottom: tokens.spacing.md,
+            }}
+            renderItem={({ item }) => {
+              const isAgent = item.role === "agent";
 
-      <ScrollTop visible={showScrollTop} onPress={scrollToTop} />
-    </>
+              const bubbleBg = isAgent ? colors.primary : colors.surfaceVariant;
+
+              const textColor = isAgent ? colors.onPrimary : colors.onSurface;
+
+              return (
+                <View
+                  style={{
+                    alignSelf: isAgent ? "flex-end" : "flex-start",
+                    maxWidth: "78%",
+                    marginBottom: tokens.spacing.sm,
+                  }}
+                >
+                  <View
+                    style={{
+                      paddingVertical: tokens.spacing.sm,
+                      paddingHorizontal: tokens.spacing.md,
+                      borderRadius: tokens.radii.lg,
+                      backgroundColor: bubbleBg,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: textColor,
+                        lineHeight: 20,
+                      }}
+                    >
+                      {item.text}
+                    </Text>
+
+                    <Text
+                      variant="labelSmall"
+                      style={{
+                        marginTop: 4,
+                        alignSelf: "flex-end",
+                        color: isAgent
+                          ? colors.onPrimary
+                          : colors.onSurfaceVariant,
+                        opacity: 0.7,
+                      }}
+                    >
+                      {new Date(item.timestamp).toLocaleTimeString()}
+                    </Text>
+                  </View>
+                </View>
+              );
+            }}
+            ListFooterComponent={
+              isCustomerTyping ? (
+                <View
+                  style={{
+                    alignSelf: "flex-start",
+                    marginTop: tokens.spacing.xs,
+                    paddingVertical: tokens.spacing.xs,
+                    paddingHorizontal: tokens.spacing.md,
+                    borderRadius: tokens.radii.lg,
+                    backgroundColor: colors.surfaceVariant,
+                  }}
+                >
+                  <Text
+                    variant="bodySmall"
+                    style={{ color: colors.onSurfaceVariant }}
+                  >
+                    Customer is typing…
+                  </Text>
+                </View>
+              ) : null
+            }
+          />
+        )}
+
+        <View style={{ backgroundColor: colors.surface }}>
+          <ChatConsole onSend={sendMessage} />
+        </View>
+
+        <ScrollTop
+          visible={showScrollTop}
+          onPress={() =>
+            listRef.current?.scrollToOffset({ offset: 0, animated: true })
+          }
+        />
+      </View>
+    </KeyboardAvoidingView>
   );
 }
